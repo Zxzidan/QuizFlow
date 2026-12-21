@@ -19,7 +19,7 @@ export function Header({ username, onLogoutClick, quizInfo }: HeaderProps) {
 
     return (
         <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-[#FFFFFF]">
-            <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
+            <div className="mx-auto flex h-[72px] max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
                 <div className="flex min-w-0 items-center gap-4">
                     <BrandLogo size={quizInfo ? 'sm' : 'md'} />
 
