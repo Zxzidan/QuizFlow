@@ -1,5 +1,6 @@
-import { Head } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { logout } from '@/routes';
 import { LoginView } from '@/quiz/components/LoginView';
 import { LogoutConfirmDialog } from '@/quiz/components/LogoutConfirmDialog';
 import { QuizView } from '@/quiz/components/QuizView';
@@ -49,6 +50,9 @@ function resolveInitialQuizSession(): QuizSession | null {
 }
 
 export default function QuizDot() {
+    const { auth: pageAuth } = usePage().props;
+    const serverUser = pageAuth?.user ?? null;
+
     const [isHydrated, setIsHydrated] = useState(false);
     const [auth, setAuth] = useState<AuthSession | null>(null);
     const [session, setSession] = useState<QuizSession | null>(null);
@@ -75,7 +79,17 @@ export default function QuizDot() {
     }, [auth]);
 
     useEffect(() => {
-        const initialAuth = readAuthSession();
+        const initialAuth: AuthSession | null = serverUser
+            ? {
+                  username: serverUser.name || serverUser.email,
+                  loggedInAt: Date.now(),
+              }
+            : readAuthSession();
+
+        if (serverUser && initialAuth) {
+            saveAuthSession(initialAuth);
+        }
+
         const initialSession = resolveInitialQuizSession();
 
         authRef.current = initialAuth;
@@ -97,7 +111,7 @@ export default function QuizDot() {
         }
 
         setIsHydrated(true);
-    }, []);
+    }, [serverUser]);
 
     useEffect(() => {
         if (session?.status !== 'in_progress') {
@@ -196,8 +210,14 @@ export default function QuizDot() {
         setShowLogoutDialog(false);
         setShowResumeModal(false);
         setFetchError(null);
+
+        if (serverUser) {
+            router.post(logout.url());
+            return;
+        }
+
         setScreen('login');
-    }, []);
+    }, [serverUser]);
 
     const handleLogoutClick = useCallback(() => {
         if (screen === 'quiz' && sessionRef.current?.status === 'in_progress') {
